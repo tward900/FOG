@@ -307,7 +307,9 @@ function pickControls(b){
 }
 document.addEventListener("input",e=>{const el=e.target;if(!el.id||el.id.indexOf("dt-")!==0)return;const b=books.find(x=>x.id===el.dataset.id);if(!b)return;const btn=document.getElementById("pb-"+b.id);if(btn)btn.textContent=(el.value&&takenBy(b,el.value))?"Switch to this book":"Select";const tn=document.getElementById("tn-"+b.id);if(tn&&el.value)tn.textContent=twoNote(el.value)});
 
-const readSort=(a,b)=>String(a.readOn||"").localeCompare(String(b.readOn||""))||(a.order||0)-(b.order||0);
+// A read book with no date sorts by shelf order: right after the latest-dated book that sits before it on the shelf.
+function readKey(b){if(b.readOn)return String(b.readOn);let m="";for(const x of books)if(x.status==="read"&&x.readOn&&(x.order||0)<(b.order||0)&&String(x.readOn)>m)m=String(x.readOn);return m}
+const readSort=(a,b)=>readKey(a).localeCompare(readKey(b))||(a.readOn?0:1)-(b.readOn?0:1)||(a.order||0)-(b.order||0);
 
 function visible(){
   let r=filter==="read"?books.filter(b=>b.status==="read"):books.filter(b=>b.status!=="read");
